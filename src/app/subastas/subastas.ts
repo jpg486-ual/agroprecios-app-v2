@@ -31,6 +31,10 @@ export class Subastas {
       this.subastas = subastas;
       this.filteredSubastas = subastas;
       this.changeDetectorRef.markForCheck();
+    }).catch(() => {
+      this.subastas = [];
+      this.filteredSubastas = [];
+      this.changeDetectorRef.markForCheck();
     });
   }
 

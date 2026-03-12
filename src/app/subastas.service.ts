@@ -4,8 +4,7 @@ import {Familia, PrecioSubasta, Producto, Subasta} from './subasta.models';
   providedIn: 'root',
 })
 export class SubastasService {
-  private readonly baseUrl = 'http://localhost:3000';
-  private readonly staticBaseUrl = '/data';
+  private readonly baseUrl = 'http://localhost:8080/api';
 
   private toNumber(value: unknown): number {
     return typeof value === 'number' ? value : Number(value);
@@ -45,16 +44,11 @@ export class SubastasService {
 
   private async fetchCollection<T>(resource: string): Promise<T[]> {
     const response = await fetch(`${this.baseUrl}/${resource}`);
-    if (response.ok) {
-      return ((await response.json()) as T[]) ?? [];
+    if (!response.ok) {
+      throw new Error(`No se pudo cargar ${resource} (${response.status})`);
     }
 
-    const staticResponse = await fetch(`${this.staticBaseUrl}/${resource}.json`);
-    if (!staticResponse.ok) {
-      return [];
-    }
-
-    return ((await staticResponse.json()) as T[]) ?? [];
+    return ((await response.json()) as T[]) ?? [];
   }
 
   async getSubastas(): Promise<Subasta[]> {
@@ -64,12 +58,14 @@ export class SubastasService {
 
   async getSubastaById(id: number): Promise<Subasta | undefined> {
     const response = await fetch(`${this.baseUrl}/subastas/${id}`);
-    if (response.ok) {
-      return this.normalizeSubasta((await response.json()) as Subasta);
+    if (response.status === 404) {
+      return undefined;
+    }
+    if (!response.ok) {
+      throw new Error(`No se pudo cargar la subasta ${id} (${response.status})`);
     }
 
-    const subastas = await this.getSubastas();
-    return subastas.find((subasta) => subasta.id === id);
+    return this.normalizeSubasta((await response.json()) as Subasta);
   }
 
   async getFamilias(): Promise<Familia[]> {
@@ -84,14 +80,13 @@ export class SubastasService {
 
   async getPreciosBySubasta(subastaId: number): Promise<PrecioSubasta[]> {
     const response = await fetch(`${this.baseUrl}/preciosubasta?subasta_id=${subastaId}`);
-    if (response.ok) {
-      const precios = ((await response.json()) as PrecioSubasta[]) ?? [];
-      return precios.map((precio) => this.normalizePrecio(precio));
+    if (!response.ok) {
+      throw new Error(
+        `No se pudieron cargar precios para subasta ${subastaId} (${response.status})`,
+      );
     }
 
-    const precios = await this.fetchCollection<PrecioSubasta>('preciosubasta');
-    return precios
-      .map((precio) => this.normalizePrecio(precio))
-      .filter((precio) => precio.subasta_id === subastaId);
+    const precios = ((await response.json()) as PrecioSubasta[]) ?? [];
+    return precios.map((precio) => this.normalizePrecio(precio));
   }
 }

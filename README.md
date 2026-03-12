@@ -1,6 +1,6 @@
 # Agroprecios App
 
-Aplicación Angular para visualizar subastas hortofrutícolas y sus precios de corte por fecha.
+Aplicación Angular para visualizar subastas hortofruticolas y sus precios de corte por fecha.
 
 ## Requisitos
 
@@ -15,25 +15,27 @@ npm install
 
 ## Ejecutar en desarrollo
 
-Necesitas **2 terminales** abiertas en la raíz del proyecto.
+Necesitas **2 terminales** abiertas: una para backend y otra para frontend.
 
-### 1) API local con json-server
+### 1) Backend Spring + PostgreSQL
+
+En la carpeta `../agroprecios-backend`:
 
 ```bash
-npm run db:start
+./mvnw spring-boot:run
 ```
 
-Este comando:
+El backend queda disponible en `http://localhost:8080/api` y la app Angular consume estos endpoints:
 
-1. Fusiona `data/subastas.json`, `data/familias.json`, `data/productos.json` y `data/preciosubasta.json` en `db.json`.
-2. Levanta `json-server` en `http://localhost:3000`.
+- `http://localhost:8080/api/subastas`
+- `http://localhost:8080/api/familias`
+- `http://localhost:8080/api/productos`
+- `http://localhost:8080/api/preciosubasta?subasta_id=1`
 
-Endpoints principales:
+Notas del backend:
 
-- `http://localhost:3000/subastas`
-- `http://localhost:3000/familias`
-- `http://localhost:3000/productos`
-- `http://localhost:3000/preciosubasta`
+- Usa PostgreSQL para persistencia.
+- Carga datos iniciales desde `demo/src/main/resources/seed/db.json` si la base de datos esta vacia.
 
 ### 2) Frontend Angular
 
@@ -43,25 +45,14 @@ npm start
 
 La app queda disponible en `http://localhost:4200`.
 
-## Flujo con scraper (datos separados)
-
-Si el scraper vuelve a generar archivos separados en `data/`, ejecuta:
+## Otros comandos utiles
 
 ```bash
-npm run db:merge
-```
-
-Esto actualiza `db.json` sin arrancar el servidor.
-
-## Otros comandos útiles
-
-```bash
-npm run build     # Build de producción
-npm run watch     # Build en modo watch
-npm run db:serve  # Levantar json-server con db.json existente
+npm run build  # Build de producción
+npm run watch  # Build en modo watch
 ```
 
 ## Notas
 
-- La app intenta consumir primero `json-server` (`localhost:3000`).
-- Si no está disponible, tiene fallback a archivos estáticos en `/data`.
+- La app consume unicamente la WebAPI de `agroprecios-backend` (`localhost:8080/api`).
+- Si backend o base de datos no estan disponibles, no podra cargar informacion de subastas.

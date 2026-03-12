@@ -124,23 +124,35 @@ export class Details {
   }
 
   private async loadSubasta(subastaId: number) {
-    const [subasta, familias, productos, preciosSubasta] = await Promise.all([
-      this.subastasService.getSubastaById(subastaId),
-      this.subastasService.getFamilias(),
-      this.subastasService.getProductos(),
-      this.subastasService.getPreciosBySubasta(subastaId),
-    ]);
+    try {
+      const [subasta, familias, productos, preciosSubasta] = await Promise.all([
+        this.subastasService.getSubastaById(subastaId),
+        this.subastasService.getFamilias(),
+        this.subastasService.getProductos(),
+        this.subastasService.getPreciosBySubasta(subastaId),
+      ]);
 
-    this.subasta = subasta;
-    this.familias = familias;
-    this.productos = productos;
-    this.preciosSubasta = preciosSubasta;
-    this.fechas = [...new Set(preciosSubasta.map((precio) => precio.fecha))].sort();
-    this.fechaIndex = Math.max(this.fechas.length - 1, 0);
-    this.fechaSeleccionada = this.fechas[this.fechaIndex] ?? '';
+      this.subasta = subasta;
+      this.familias = familias;
+      this.productos = productos;
+      this.preciosSubasta = preciosSubasta;
+      this.fechas = [...new Set(preciosSubasta.map((precio) => precio.fecha))].sort();
+      this.fechaIndex = Math.max(this.fechas.length - 1, 0);
+      this.fechaSeleccionada = this.fechas[this.fechaIndex] ?? '';
 
-    this.buildTablaPrecios();
-    this.changeDetectorRef.markForCheck();
+      this.buildTablaPrecios();
+      this.changeDetectorRef.markForCheck();
+    } catch {
+      this.subasta = undefined;
+      this.familias = [];
+      this.productos = [];
+      this.preciosSubasta = [];
+      this.fechas = [];
+      this.fechaIndex = 0;
+      this.fechaSeleccionada = '';
+      this.tablaFamilias = [];
+      this.changeDetectorRef.markForCheck();
+    }
   }
 
   private buildTablaPrecios() {
